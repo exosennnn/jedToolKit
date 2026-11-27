@@ -1,0 +1,5 @@
+{
+  "version": "27.0.1",
+  "changelog": "• Added Software Update to Settings.\n• Fixed the dock when only one item is shown.\n• Monochrome accent now works across jedHWChecker, jedRAMChecker and jedBenchmark 2.",
+  "url": "https://github.com/exosennnn"
+}
