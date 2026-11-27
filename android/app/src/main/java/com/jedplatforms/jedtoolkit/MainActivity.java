@@ -36,7 +36,8 @@ public class MainActivity extends FlutterFragmentActivity { // CHANGED
         ScreenChannel.register(this, flutterEngine);
         HWCheckerChannel.register(this, flutterEngine);
         HwMediaBiometricChannel.register(this, flutterEngine);
-        PanicAnalyzerChannel.register(this, flutterEngine);   // <-- add this
+        PanicAnalyzerChannel.register(this, flutterEngine);
+        TerminalChannel.register(this, flutterEngine);
 
         // ---------------- Phone info + RAM ----------------
         ramCollector = new RamMetricsCollector(this);

@@ -98,7 +98,10 @@ class _DiskHistoryScreenState extends State<DiskHistoryScreen> {
       child: CustomScrollView(
         slivers: [
           CupertinoSliverNavigationBar(
-            largeTitle: const Text('History'),
+            largeTitle: const Text(
+              'History',
+              style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
+            ),
             trailing: CupertinoButton(
               padding: EdgeInsets.zero,
               onPressed: _results.isEmpty ? null : _confirmClear,

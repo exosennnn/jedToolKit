@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../../../core/jedui/jedui_status.dart';
 import 'dart:math' as math;
 import 'package:flutter/cupertino.dart';
 import '../hw_widgets.dart';
@@ -71,8 +72,8 @@ class _MagnetometerTestScreenState extends State<MagnetometerTestScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final green = CupertinoColors.systemGreen.resolveFrom(context);
-    final red = CupertinoColors.systemRed.resolveFrom(context);
+    final green = JedStatus.pass(context);
+    final red = JedStatus.fail(context);
     final tertiary = CupertinoColors.tertiaryLabel.resolveFrom(context);
 
     return HwTestPage(

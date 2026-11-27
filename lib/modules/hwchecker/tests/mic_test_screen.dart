@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../../../core/jedui/jedui_status.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
 import '../hw_accent.dart';
@@ -96,8 +97,8 @@ class _MicTestScreenState extends State<MicTestScreen> {
   @override
   Widget build(BuildContext context) {
     final accent = HwAccent.instance.resolvedAccent(context);
-    final green = CupertinoColors.systemGreen.resolveFrom(context);
-    final red = CupertinoColors.systemRed.resolveFrom(context);
+    final green = JedStatus.pass(context);
+    final red = JedStatus.fail(context);
 
     return HwTestPage(
       title: 'Microphone Test',
@@ -175,15 +176,15 @@ class _MicTestScreenState extends State<MicTestScreen> {
                           Icon(
                             _isRecording ? CupertinoIcons.stop_fill : CupertinoIcons.mic_fill,
                             size: 17,
-                            color: CupertinoColors.white,
+                            color: JedStatus.on(_isRecording ? red : accent),
                           ),
                           const SizedBox(width: 6),
                           Text(
                             _isRecording ? 'Stop' : 'Record',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 15,
                               fontWeight: FontWeight.w700,
-                              color: CupertinoColors.white,
+                              color: JedStatus.on(_isRecording ? red : accent),
                             ),
                           ),
                         ],
@@ -208,15 +209,15 @@ class _MicTestScreenState extends State<MicTestScreen> {
                           Icon(
                             _isPlaying ? CupertinoIcons.stop_fill : CupertinoIcons.play_fill,
                             size: 17,
-                            color: CupertinoColors.white,
+                            color: JedStatus.on(_hasRecorded && !_isRecording ? green : CupertinoColors.systemGrey4.resolveFrom(context)),
                           ),
                           const SizedBox(width: 6),
                           Text(
                             _isPlaying ? 'Stop' : 'Play',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 15,
                               fontWeight: FontWeight.w700,
-                              color: CupertinoColors.white,
+                              color: JedStatus.on(_hasRecorded && !_isRecording ? green : CupertinoColors.systemGrey4.resolveFrom(context)),
                             ),
                           ),
                         ],

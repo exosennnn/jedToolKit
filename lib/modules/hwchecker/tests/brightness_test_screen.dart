@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import '../../../core/jedui/jedui_status.dart';
 import '../hw_accent.dart';
 import '../hw_widgets.dart';
 import '../hw_native_bridge.dart';
@@ -49,7 +50,7 @@ class _BrightnessTestScreenState extends State<BrightnessTestScreen> {
   @override
   Widget build(BuildContext context) {
     final accent = HwAccent.instance.resolvedAccent(context);
-    final green = CupertinoColors.systemGreen.resolveFrom(context);
+    final green = JedStatus.pass(context);
     final secondary = CupertinoColors.secondaryLabel.resolveFrom(context);
 
     return HwTestPage(

@@ -8,6 +8,8 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
 
+import '../../core/jedui/jedui_status.dart';
+import '../../core/settings/app_settings.dart';
 import 'benchmark_config.dart';
 import 'benchmark_models.dart';
 import 'benchmark_workloads.dart';
@@ -445,7 +447,7 @@ class _GpuBenchmarkScreenState extends State<GpuBenchmarkScreen>
                         widthFactor: progress,
                         child: Container(
                           decoration: BoxDecoration(
-                            color: CupertinoColors.activeBlue,
+                            color: CupertinoDynamicColor.resolve(AppSettings.instance.accent, context),
                             borderRadius: BorderRadius.circular(2),
                           ),
                         ),
@@ -468,6 +470,11 @@ class _GpuBenchmarkScreenState extends State<GpuBenchmarkScreen>
                           t: _running ? _controller.value : 0,
                           tier: _tier,
                           points: _points,
+                          accent: CupertinoDynamicColor.resolve(
+                            AppSettings.instance.accent,
+                            context,
+                          ),
+                          mono: JedStatus.isMono,
                         ),
                         size: Size.infinite,
                       ),
@@ -480,9 +487,28 @@ class _GpuBenchmarkScreenState extends State<GpuBenchmarkScreen>
               padding: const EdgeInsets.all(16),
               child: SizedBox(
                 width: double.infinity,
-                child: CupertinoButton.filled(
-                  onPressed: _running ? null : _start,
-                  child: Text(_running ? 'Running…' : 'Start'),
+                child: Builder(
+                  builder: (context) {
+                    final accent = CupertinoDynamicColor.resolve(
+                      AppSettings.instance.accent,
+                      context,
+                    );
+                    return CupertinoButton(
+                      color: accent,
+                      disabledColor: CupertinoColors.systemGrey4.resolveFrom(
+                        context,
+                      ),
+                      onPressed: _running ? null : _start,
+                      child: Text(
+                        _running ? 'Running…' : 'Start',
+                        style: TextStyle(
+                          color: _running
+                              ? CupertinoColors.secondaryLabel.resolveFrom(context)
+                              : JedStatus.on(accent),
+                        ),
+                      ),
+                    );
+                  },
                 ),
               ),
             ),
@@ -498,12 +524,16 @@ class _ScenePainter extends CustomPainter {
   final double t;
   final int tier;
   final Float32List? points;
+  final Color accent;
+  final bool mono;
 
   const _ScenePainter({
     required this.scene,
     required this.t,
     required this.tier,
     required this.points,
+    required this.accent,
+    required this.mono,
   });
 
   @override
@@ -559,7 +589,7 @@ class _ScenePainter extends CustomPainter {
           ui.PointMode.points,
           pts,
           Paint()
-            ..color = const Color(0xFF5AC8FA)
+            ..color = accent
             ..strokeWidth = 2 / scale
             ..strokeCap = StrokeCap.round,
         );
@@ -596,7 +626,7 @@ class _ScenePainter extends CustomPainter {
       paint.color = HSVColor.fromAHSV(
         alpha,
         ((i * 23) % 360).toDouble(),
-        0.8,
+        mono ? 0.0 : 0.8, // Monochrome: greyscale circles
         1,
       ).toColor();
       canvas.drawCircle(Offset(x, y), radius + (i % 4) * 14.0, paint);
@@ -605,5 +635,9 @@ class _ScenePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_ScenePainter old) =>
-      old.t != t || old.scene != scene || old.points != points;
+      old.t != t ||
+      old.scene != scene ||
+      old.points != points ||
+      old.accent != accent ||
+      old.mono != mono;
 }

@@ -297,7 +297,10 @@ class _DiskCheckerScreenState extends State<DiskCheckerScreen> {
         slivers: [
           CupertinoSliverNavigationBar(
             transitionBetweenRoutes: false,
-            largeTitle: const Text('jedDiskChecker'),
+            largeTitle: const Text(
+              'jedDiskChecker',
+              style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
+            ),
             trailing: CupertinoButton(
               padding: EdgeInsets.zero,
               onPressed: _openHistory,

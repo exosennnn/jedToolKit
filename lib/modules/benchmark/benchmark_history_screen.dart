@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 
+import '../../core/jedui/jedui_status.dart';
 import 'benchmark_history.dart';
 import 'benchmark_models.dart';
 
@@ -127,14 +128,14 @@ class _BenchmarkHistoryScreenState extends State<BenchmarkHistoryScreen> {
                   direction: DismissDirection.endToStart,
                   onDismissed: (_) => _delete(r),
                   background: Container(
-                    color: CupertinoColors.systemRed.resolveFrom(context),
+                    color: JedStatus.fail(context),
                     alignment: Alignment.centerRight,
                     padding: const EdgeInsets.only(right: 24),
-                    child: const Text(
+                    child: Text(
                       'Delete',
                       style: TextStyle(
                         fontSize: 17,
-                        color: CupertinoColors.white,
+                        color: JedStatus.on(JedStatus.fail(context)),
                       ),
                     ),
                   ),

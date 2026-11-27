@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import '../../../core/jedui/jedui_status.dart';
 import 'package:flutter/services.dart';
 import '../hw_accent.dart';
 import '../hw_widgets.dart';
@@ -37,8 +38,8 @@ class _BiometricTestScreenState extends State<BiometricTestScreen> {
   @override
   Widget build(BuildContext context) {
     final accent = HwAccent.instance.resolvedAccent(context);
-    final green = CupertinoColors.systemGreen.resolveFrom(context);
-    final red = CupertinoColors.systemRed.resolveFrom(context);
+    final green = JedStatus.pass(context);
+    final red = JedStatus.fail(context);
     final activeColor = _verified ? green : (_isError ? red : accent);
 
     return HwTestPage(
@@ -83,17 +84,17 @@ class _BiometricTestScreenState extends State<BiometricTestScreen> {
                 color: accent,
                 borderRadius: BorderRadius.circular(14),
                 onPressed: _authenticate,
-                child: const Row(
+                child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(CupertinoIcons.lock_open_fill, size: 18, color: CupertinoColors.white),
+                    Icon(CupertinoIcons.lock_open_fill, size: 18, color: JedStatus.on(accent)),
                     SizedBox(width: 8),
                     Text(
                       'Authenticate Biometrics',
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
-                        color: CupertinoColors.white,
+                        color: JedStatus.on(accent),
                       ),
                     ),
                   ],

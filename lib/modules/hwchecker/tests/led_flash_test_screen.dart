@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import '../../../core/jedui/jedui_status.dart';
 import 'package:flutter/services.dart';
 import '../hw_accent.dart';
 import '../hw_test.dart';
@@ -37,7 +38,7 @@ class _LedFlashTestScreenState extends State<LedFlashTestScreen> {
   @override
   Widget build(BuildContext context) {
     final accent = HwAccent.instance.resolvedAccent(context);
-    final activeColor = _isFlashOn ? CupertinoColors.systemYellow.resolveFrom(context) : accent;
+    final activeColor = _isFlashOn ? JedStatus.caution(context) : accent;
 
     return HwTestPage(
       title: 'LED Flash Test',
@@ -70,7 +71,7 @@ class _LedFlashTestScreenState extends State<LedFlashTestScreen> {
               style: TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.w700,
-                color: _error != null ? CupertinoColors.systemRed.resolveFrom(context) : null,
+                color: _error != null ? JedStatus.fail(context) : null,
               ),
             ),
             const SizedBox(height: 20),
@@ -79,17 +80,17 @@ class _LedFlashTestScreenState extends State<LedFlashTestScreen> {
               height: 50,
               child: CupertinoButton(
                 padding: EdgeInsets.zero,
-                color: _isFlashOn ? CupertinoColors.systemOrange.resolveFrom(context) : accent,
+                color: _isFlashOn ? JedStatus.warn(context) : accent,
                 borderRadius: BorderRadius.circular(14),
                 onPressed: _toggleFlash,
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(_isFlashOn ? CupertinoIcons.bolt_slash_fill : CupertinoIcons.bolt_fill, size: 18, color: CupertinoColors.white),
+                    Icon(_isFlashOn ? CupertinoIcons.bolt_slash_fill : CupertinoIcons.bolt_fill, size: 18, color: JedStatus.on(_isFlashOn ? JedStatus.warn(context) : accent)),
                     const SizedBox(width: 8),
                     Text(
                       _isFlashOn ? 'Turn Off Flash' : 'Turn On Flash',
-                      style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: CupertinoColors.white),
+                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: JedStatus.on(_isFlashOn ? JedStatus.warn(context) : accent)),
                     ),
                   ],
                 ),

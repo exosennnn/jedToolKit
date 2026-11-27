@@ -5,14 +5,19 @@ import '../../core/network/network_manager.dart';
 import '../../core/profile/account_detail_page.dart'; // ADDED
 import '../../core/profile/user_profile_service.dart'; // ADDED
 import '../../core/settings/app_settings.dart';
+import '../../core/update/software_update_checker.dart';
+import '../about/about_screen.dart';
+import '../about/developers_screen.dart';
+import '../about/privacy_policy_screen.dart';
 import 'accent_color_screen.dart';
 import 'app_theme_screen.dart';
 import 'settings_widgets.dart';
+import 'software_update_screen.dart';
 import 'tab_customization_screen.dart';
 import '../../core/jedui/jedui_route.dart';
 
 /// Update these (or read them with package_info_plus) to match your build.
-const String kAppVersion = '1.0.0';
+const String kAppVersion = '27.0.1';
 const String kAppCodename = 'jedIntelligence';
 
 /// iOS: SettingsViewController + SettingsView. Rows for features that are not
@@ -30,7 +35,9 @@ class SettingsScreen extends StatelessWidget {
       listenable: Listenable.merge([
         AppSettings.instance,
         NetworkManager.shared,
-        UserProfileService.instance, // ADDED: refresh the profile row when name/photo change
+        SoftwareUpdateChecker.shared,
+        UserProfileService
+            .instance, // ADDED: refresh the profile row when name/photo change
       ]),
       builder: (context, _) {
         final s = AppSettings.instance;
@@ -75,7 +82,8 @@ class SettingsScreen extends StatelessWidget {
                         icon: CupertinoIcons.square_grid_2x2,
                         color: tint,
                         title: 'Customize Tab Bar',
-                        onTap: () => _push(context, const TabCustomizationScreen()),
+                        onTap: () =>
+                            _push(context, const TabCustomizationScreen()),
                       ),
                       SettingsNavRow(
                         icon: CupertinoIcons.airplane,
@@ -100,6 +108,16 @@ class SettingsScreen extends StatelessWidget {
                     header: 'App Information',
                     rows: [
                       SettingsNavRow(
+                        icon: CupertinoIcons.arrow_down_circle,
+                        color: tint,
+                        title: 'Software Update',
+                        detail: SoftwareUpdateChecker.shared.isUpdateAvailable
+                            ? 'Version ${SoftwareUpdateChecker.shared.latestVersion} available'
+                            : null,
+                        onTap: () =>
+                            _push(context, const SoftwareUpdateScreen()),
+                      ),
+                      SettingsNavRow(
                         icon: CupertinoIcons.info_circle,
                         color: tint,
                         title: 'Version',
@@ -110,6 +128,25 @@ class SettingsScreen extends StatelessWidget {
                         color: tint,
                         title: 'Codename',
                         detail: kAppCodename,
+                      ),
+                      SettingsNavRow(
+                        icon: CupertinoIcons.info,
+                        color: tint,
+                        title: 'About',
+                        onTap: () => _push(context, const AboutScreen()),
+                      ),
+                      SettingsNavRow(
+                        icon: CupertinoIcons.person_2,
+                        color: tint,
+                        title: 'Developers',
+                        onTap: () => _push(context, const DevelopersScreen()),
+                      ),
+                      SettingsNavRow(
+                        icon: CupertinoIcons.lock_shield,
+                        color: tint,
+                        title: 'Privacy Policy',
+                        onTap: () =>
+                            _push(context, const PrivacyPolicyScreen()),
                       ),
                     ],
                   ),
@@ -172,7 +209,9 @@ class _ProfileRow extends StatelessWidget {
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   border: Border.all(
-                    color: CupertinoColors.label.resolveFrom(context).withAlpha(20),
+                    color: CupertinoColors.label
+                        .resolveFrom(context)
+                        .withAlpha(20),
                   ),
                 ),
                 child: ClipOval(
@@ -193,7 +232,8 @@ class _ProfileRow extends StatelessWidget {
                   color: tint.withAlpha(20),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: Icon(CupertinoIcons.person_crop_circle_fill, size: 24, color: tint),
+                child: Icon(CupertinoIcons.person_crop_circle_fill,
+                    size: 24, color: tint),
               ),
             const SizedBox(width: 16),
             Expanded(
@@ -216,7 +256,8 @@ class _ProfileRow extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w500,
-                      color: CupertinoColors.secondaryLabel.resolveFrom(context),
+                      color:
+                          CupertinoColors.secondaryLabel.resolveFrom(context),
                     ),
                   ),
                 ],

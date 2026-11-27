@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import '../../core/jedui/jedui_status.dart';
 import 'package:flutter/services.dart';
 import 'hw_test.dart';
 
@@ -251,7 +252,7 @@ class _TouchTestScreenState extends State<TouchTestScreen> {
                     rows: _rows,
                     hit: _hit,
                     base: CupertinoColors.systemGrey.darkColor,
-                    lit: CupertinoColors.systemGreen,
+                    lit: JedStatus.isMono ? CupertinoColors.white : CupertinoColors.systemGreen, // scaffold is always black
                   ),
                 ),
                 IgnorePointer(

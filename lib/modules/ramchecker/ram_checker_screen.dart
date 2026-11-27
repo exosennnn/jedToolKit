@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 
 import '../../core/jedui/jedui_components.dart';
 import '../../core/jedui/jedui_dock.dart';
+import '../../core/jedui/jedui_status.dart';
 import '../../core/settings/app_settings.dart';
 
 // MARK: - Models
@@ -18,14 +19,16 @@ enum MemoryPressureLevel {
   final String label;
   const MemoryPressureLevel(this.label);
 
-  Color get color {
+  /// Healthy = the user's accent color; warning / critical = status colors
+  /// (greys in Monochrome).
+  Color colorOf(BuildContext context) {
     switch (this) {
       case MemoryPressureLevel.normal:
-        return CupertinoColors.systemGreen;
+        return _healthyColor(context);
       case MemoryPressureLevel.warning:
-        return CupertinoColors.systemYellow;
+        return JedStatus.caution(context);
       case MemoryPressureLevel.critical:
-        return CupertinoColors.systemRed;
+        return JedStatus.fail(context);
     }
   }
 
@@ -40,6 +43,11 @@ enum MemoryPressureLevel {
     }
   }
 }
+
+/// The "all good" color: follows the accent chosen in Settings
+/// (black / white in Monochrome).
+Color _healthyColor(BuildContext context) =>
+    CupertinoDynamicColor.resolve(AppSettings.instance.accent, context);
 
 int _int(Object? v, [int fallback = 0]) => (v as num?)?.toInt() ?? fallback;
 
@@ -117,14 +125,14 @@ class MemoryCapability {
     required this.summary,
   });
 
-  Color get statusColor {
+  Color statusColorOf(BuildContext context) {
     switch (status) {
       case 'Available':
-        return CupertinoColors.systemGreen;
+        return _healthyColor(context);
       case 'Unavailable':
-        return CupertinoColors.systemOrange;
+        return JedStatus.warn(context);
       default:
-        return CupertinoColors.systemGrey;
+        return CupertinoColors.systemGrey.resolveFrom(context);
     }
   }
 
@@ -315,7 +323,7 @@ class _RamCheckerScreenState extends State<RamCheckerScreen>
       return (
         'Initializing',
         'Reading kernel and ART runtime statistics...',
-        CupertinoColors.systemGreen,
+        _healthyColor(context),
       );
     }
     if (pressure == MemoryPressureLevel.critical ||
@@ -323,20 +331,20 @@ class _RamCheckerScreenState extends State<RamCheckerScreen>
       return (
         'Critical',
         'High memory utilization detected. System memory pressure is elevated.',
-        CupertinoColors.systemRed,
+        JedStatus.fail(context),
       );
     } else if (pressure == MemoryPressureLevel.warning ||
         app.usagePercentage > 70.0) {
       return (
         'Warning',
         'App memory budget is limited. Monitor footprint to avoid LMKD termination.',
-        CupertinoColors.systemYellow,
+        JedStatus.caution(context),
       );
     }
     return (
       'Excellent',
       'Memory usage is healthy. App operates well within safe allocation boundaries.',
-      CupertinoColors.systemGreen,
+      _healthyColor(context),
     );
   }
 
@@ -365,7 +373,10 @@ class _RamCheckerScreenState extends State<RamCheckerScreen>
         slivers: [
           const CupertinoSliverNavigationBar(
             transitionBetweenRoutes: false,
-            largeTitle: Text('jedRAMChecker'),
+            largeTitle: Text(
+              'jedRAMChecker',
+              style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
+            ),
           ),
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, kDockClearance),
@@ -380,10 +391,7 @@ class _RamCheckerScreenState extends State<RamCheckerScreen>
                         children: [
                           Icon(
                             CupertinoIcons.heart_fill,
-                            color: CupertinoDynamicColor.resolve(
-                              diagColor,
-                              context,
-                            ),
+                            color: diagColor,
                             size: 22,
                           ),
                           const SizedBox(width: 8),
@@ -414,7 +422,7 @@ class _RamCheckerScreenState extends State<RamCheckerScreen>
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           const _CardTitle('App Memory Budget'),
-                          JedPill(label: pressure.label, color: pressure.color),
+                          JedPill(label: pressure.label, color: pressure.colorOf(context)),
                         ],
                       ),
                       const SizedBox(height: 16),
@@ -430,14 +438,11 @@ class _RamCheckerScreenState extends State<RamCheckerScreen>
                                     0.0,
                                     1.0,
                                   ),
-                                  color: CupertinoDynamicColor.resolve(
-                                    app.usagePercentage > 80
-                                        ? CupertinoColors.systemRed
-                                        : (app.usagePercentage > 60
-                                              ? CupertinoColors.systemYellow
-                                              : AppSettings.instance.accent),
-                                    context,
-                                  ),
+                                  color: app.usagePercentage > 80
+                                      ? JedStatus.fail(context)
+                                      : (app.usagePercentage > 60
+                                            ? JedStatus.caution(context)
+                                            : _healthyColor(context)),
                                   trackColor: _alpha(
                                     CupertinoColors.systemGrey.resolveFrom(
                                       context,
@@ -730,7 +735,7 @@ class _RamCheckerScreenState extends State<RamCheckerScreen>
                               const SizedBox(width: 12),
                               JedPill(
                                 label: cap.status,
-                                color: cap.statusColor,
+                                color: cap.statusColorOf(context),
                               ),
                             ],
                           ),

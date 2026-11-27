@@ -4,6 +4,8 @@ import 'package:flutter/cupertino.dart';
 
 import '../../core/jedui/jedui_components.dart';
 import '../../core/jedui/jedui_dock.dart';
+import '../../core/jedui/jedui_status.dart';
+import '../../core/settings/app_settings.dart';
 import 'benchmark_history.dart';
 import 'benchmark_history_screen.dart';
 import 'device_specs.dart';
@@ -388,7 +390,7 @@ class _BenchmarkScreenState extends State<BenchmarkScreen> {
               fontFamily: 'Menlo',
               fontFamilyFallback: const ['monospace'],
               color: failed
-                  ? CupertinoColors.systemRed.resolveFrom(context)
+                  ? JedStatus.fail(context)
                   : _primary(context),
             ),
           ),
@@ -414,10 +416,7 @@ class _BenchmarkScreenState extends State<BenchmarkScreen> {
     required Widget content,
     VoidCallback? onTap,
   }) {
-    final accent = CupertinoDynamicColor.resolve(
-      CupertinoColors.systemBlue,
-      context,
-    );
+    final accent = CupertinoDynamicColor.resolve(AppSettings.instance.accent, context);
     return JedPressable(
       onTap: onTap,
       child: Padding(
@@ -496,11 +495,8 @@ class _BenchmarkScreenState extends State<BenchmarkScreen> {
   }
 
   Widget _trackerCard(BuildContext context) {
-    final accent = CupertinoDynamicColor.resolve(
-      CupertinoColors.systemBlue,
-      context,
-    );
-    final red = CupertinoColors.systemRed.resolveFrom(context);
+    final accent = CupertinoDynamicColor.resolve(AppSettings.instance.accent, context);
+    final red = JedStatus.fail(context);
     final idleBg = _primary(context).withOpacity(0.04);
 
     // CPU row status: running if either CPU test runs, else combine.
@@ -641,7 +637,7 @@ class _BenchmarkScreenState extends State<BenchmarkScreen> {
                       context,
                       label: 'Start Benchmark',
                       onTap: _busy ? null : () => _run(BenchmarkKind.values),
-                      fg: _busy ? _secondary(context) : CupertinoColors.white,
+                      fg: _busy ? _secondary(context) : JedStatus.on(accent),
                       bg: _busy ? idleBg : accent,
                     ),
                   ],
@@ -740,6 +736,14 @@ class _BenchmarkScreenState extends State<BenchmarkScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Rebuild when the accent color changes (this tab stays alive in the dock).
+    return ListenableBuilder(
+      listenable: AppSettings.instance,
+      builder: (context, _) => _buildPage(context),
+    );
+  }
+
+  Widget _buildPage(BuildContext context) {
     return CupertinoPageScaffold(
       backgroundColor: CupertinoColors.systemGroupedBackground.resolveFrom(
         context,
@@ -762,10 +766,7 @@ class _BenchmarkScreenState extends State<BenchmarkScreen> {
                 child: Icon(
                   CupertinoIcons.clock,
                   size: 22,
-                  color: CupertinoDynamicColor.resolve(
-                    CupertinoColors.systemBlue,
-                    context,
-                  ),
+                  color: CupertinoDynamicColor.resolve(AppSettings.instance.accent, context),
                 ),
               ),
             ),

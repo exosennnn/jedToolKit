@@ -4,7 +4,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/jedui/jedui_components.dart';
 import '../../core/jedui/jedui_dock.dart';
+import '../../core/jedui/jedui_status.dart';
+import '../../core/network/network_manager.dart';
 import '../../core/settings/app_settings.dart';
+import '../../core/update/software_update_checker.dart';
 import '../benchmark/benchmark_screen.dart';
 import '../diskchecker/disk_checker_screen.dart';
 import '../hwchecker/hw_checker_screen.dart';
@@ -12,6 +15,8 @@ import '../panicanalyzer/panic_analyzer_screen.dart';
 import '../phoneinfo/phone_info_screen.dart';
 import '../ramchecker/ram_checker_screen.dart';
 import '../settings/settings_screen.dart';
+import '../settings/software_update_screen.dart';
+import '../terminal/terminal_lite_screen.dart';
 import '../../core/jedui/jedui_route.dart';
 
 Widget _buildPhoneInfo(BuildContext _) => const PhoneInfoScreen();
@@ -20,6 +25,7 @@ Widget _buildRamChecker(BuildContext _) => const RamCheckerScreen();
 Widget _buildDiskChecker(BuildContext _) => const DiskCheckerScreen();
 Widget _buildBenchmark(BuildContext _) => const BenchmarkScreen();
 Widget _buildPanicAnalyzer(BuildContext _) => const PanicAnalyzerScreen();
+Widget _buildTerminal(BuildContext _) => const TerminalLiteScreen();
 
 class _Module {
   final String id;
@@ -29,7 +35,7 @@ class _Module {
   final Color color;
   final int? tabIndex; // switches dock tab when non-null
   final WidgetBuilder?
-  screenBuilder; // pushes a standalone screen when non-null
+      screenBuilder; // pushes a standalone screen when non-null
   final bool general; // true = "Others" section
 
   const _Module(
@@ -121,7 +127,7 @@ class _HomeScreenState extends State<HomeScreen> {
     ),
     _Module(
       'panic',
-      'Panic Analyzer',
+      'jedPanicAnalyzer',
       'Crash history, ANR traces & app logs',
       CupertinoIcons.doc_text_fill,
       CupertinoColors.systemRed,
@@ -130,12 +136,12 @@ class _HomeScreenState extends State<HomeScreen> {
     ),
     _Module(
       'terminal',
-      'Terminal Lite',
-      'Coming soon Version 2.0',
+      'jedTerminal Lite',
+      'Device, network, memory & storage commands',
       CupertinoIcons.command,
       CupertinoColors.systemBlue,
       null,
-      general: true,
+      screenBuilder: _buildTerminal,
     ),
   ];
 
@@ -148,6 +154,11 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
     _loadPinned();
+    // Quiet check so the update button can show a badge. Does nothing while
+    // Offline Mode is on (the checker just reports "offline").
+    if (SoftwareUpdateChecker.shared.status == UpdateStatus.idle) {
+      SoftwareUpdateChecker.shared.checkForUpdate();
+    }
   }
 
   @override
@@ -208,33 +219,13 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  void _notBuilt(String what) {
-    showCupertinoDialog<void>(
-      context: context,
-      builder: (ctx) => CupertinoAlertDialog(
-        title: Text(what),
-        content: const Text(
-          'This screen is not built in the Android version yet.',
-        ),
-        actions: [
-          CupertinoDialogAction(
-            isDefaultAction: true,
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('OK'),
-          ),
-        ],
-      ),
-    );
-  }
-
   void _open(_Module m) {
     // Modules in the dock switch tabs; everything else opens as a screen.
     final dockIndex = AppSettings.instance.tabIds.indexOf(m.id);
     if (dockIndex > 0) {
       widget.onOpenModule(dockIndex);
     } else if (m.screenBuilder != null) {
-      Navigator.of(context)
-          .push(JedPageRoute<void>(builder: m.screenBuilder!));
+      Navigator.of(context).push(JedPageRoute<void>(builder: m.screenBuilder!));
     }
   }
 
@@ -317,8 +308,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final searching = _query.isNotEmpty;
     final pinned = _pinnedModules;
     final jed = _unpinned.where((m) => !m.general).toList()..sort(_byTitle);
-    final general = _unpinned.where((m) => m.general).toList()
-      ..sort(_byTitle);
+    final general = _unpinned.where((m) => m.general).toList()..sort(_byTitle);
 
     return CupertinoPageScaffold(
       backgroundColor: CupertinoColors.systemGroupedBackground.resolveFrom(
@@ -394,11 +384,24 @@ class _HomeScreenState extends State<HomeScreen> {
               ],
             ),
           ),
-          _circleButton(
-            context,
-            CupertinoIcons.cube_box,
-            CupertinoDynamicColor.resolve(_accent, context),
-            widget.onUpdateTapped ?? () => _notBuilt('Updates'),
+          ListenableBuilder(
+            listenable: Listenable.merge([
+              SoftwareUpdateChecker.shared,
+              NetworkManager.shared,
+            ]),
+            builder: (context, _) => _circleButton(
+              context,
+              CupertinoIcons.cube_box,
+              CupertinoDynamicColor.resolve(_accent, context),
+              widget.onUpdateTapped ??
+                  () => Navigator.of(context).push(
+                        JedPageRoute<void>(
+                          builder: (_) => const SoftwareUpdateScreen(),
+                        ),
+                      ),
+              badge: SoftwareUpdateChecker.shared.isUpdateAvailable &&
+                  !NetworkManager.shared.isOfflineModeEnabled,
+            ),
           ),
           const SizedBox(width: 14),
           _circleButton(
@@ -407,10 +410,10 @@ class _HomeScreenState extends State<HomeScreen> {
             secondary,
             widget.onSettingsTapped ??
                 () => Navigator.of(context).push(
-                  JedPageRoute<void>(
-                    builder: (_) => const SettingsScreen(),
-                  ),
-                ),
+                      JedPageRoute<void>(
+                        builder: (_) => const SettingsScreen(),
+                      ),
+                    ),
           ),
         ],
       ),
@@ -421,11 +424,15 @@ class _HomeScreenState extends State<HomeScreen> {
     BuildContext context,
     IconData icon,
     Color color,
-    VoidCallback onTap,
-  ) {
+    VoidCallback onTap, {
+    bool badge = false,
+  }) {
     return JedPressable(
       onTap: onTap,
-      child: Container(
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Container(
         width: 40,
         height: 40,
         decoration: BoxDecoration(
@@ -447,6 +454,26 @@ class _HomeScreenState extends State<HomeScreen> {
           ],
         ),
         child: Icon(icon, size: 18, color: color),
+          ),
+          if (badge)
+            Positioned(
+              top: 0,
+              right: 0,
+              child: Container(
+                width: 12,
+                height: 12,
+                decoration: BoxDecoration(
+                  color: JedStatus.fail(context),
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: CupertinoColors.systemGroupedBackground
+                        .resolveFrom(context),
+                    width: 2,
+                  ),
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }
@@ -535,14 +562,14 @@ class _HomeScreenState extends State<HomeScreen> {
                     color: _category == c
                         ? CupertinoDynamicColor.resolve(_accent, context)
                         : CupertinoColors.secondarySystemGroupedBackground
-                              .resolveFrom(context),
+                            .resolveFrom(context),
                     borderRadius: BorderRadius.circular(100), // Capsule
                     border: Border.all(
                       color: _category == c
                           ? const Color(0x00000000)
                           : CupertinoColors.label
-                                .resolveFrom(context)
-                                .withValues(alpha: 0.04),
+                              .resolveFrom(context)
+                              .withValues(alpha: 0.04),
                     ),
                   ),
                   child: Text(
@@ -566,12 +593,12 @@ class _HomeScreenState extends State<HomeScreen> {
   // MARK: Pinned carousel
 
   Widget _sectionTitle(String text) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 24),
-    child: Text(
-      text,
-      style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
-    ),
-  );
+        padding: const EdgeInsets.symmetric(horizontal: 24),
+        child: Text(
+          text,
+          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
+        ),
+      );
 
   Widget _featured(BuildContext context, List<_Module> modules) {
     final sorted = [...modules]..sort(_byTitle);

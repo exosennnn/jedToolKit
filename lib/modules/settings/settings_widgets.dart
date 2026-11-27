@@ -21,7 +21,10 @@ class SettingsPage extends StatelessWidget {
       child: CustomScrollView(
         slivers: [
           CupertinoSliverNavigationBar(
-            largeTitle: Text(title),
+            largeTitle: Text(
+              title,
+              style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
+            ),
             trailing: trailing,
             backgroundColor: bg,
             border: null,

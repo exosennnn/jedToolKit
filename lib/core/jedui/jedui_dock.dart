@@ -30,9 +30,9 @@ class JedDock extends StatelessWidget {
     required this.selectedIndex,
     required this.onSelected,
   }) : assert(
-         items.length <= kDockMaxItems,
-         'JedDock supports at most $kDockMaxItems items',
-       );
+          items.length <= kDockMaxItems,
+          'JedDock supports at most $kDockMaxItems items',
+        );
 
   static Color _a(Color c, double o) => c.withAlpha((o * 255).round());
 
@@ -77,8 +77,11 @@ class JedDock extends StatelessWidget {
                 borderRadius: BorderRadius.circular(34),
                 border: Border.all(color: hairline, width: 0.7),
               ),
+              // Shrink-wrap: the dock is only as wide as the items it holds,
+              // so 1 or 2 tabs don't leave empty slots like a 3-tab dock.
               child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   for (var i = 0; i < items.length; i++)
                     GestureDetector(

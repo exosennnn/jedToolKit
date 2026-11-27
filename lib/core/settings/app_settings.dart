@@ -167,5 +167,9 @@ class AppSettings extends ChangeNotifier {
 
   /// Keeps the jedHWChecker screens (which read HwAccent) in step.
   void _syncHwAccent() =>
-      HwAccent.instance.setAccent(accent, multicolor: _multicolor);
+      HwAccent.instance.setAccent(
+        accent,
+        // Monochrome means no color at all, so it wins over the rainbow mode.
+        multicolor: _multicolor && _accentName != 'Monochrome',
+      );
 }

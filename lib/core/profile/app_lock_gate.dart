@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:local_auth/local_auth.dart';
 
+import '../jedui/jedui_status.dart';
 import 'user_profile_service.dart';
 
 /// Enforces App Lock. Wrap the whole app with it (see main.dart: CupertinoApp.builder).
@@ -134,7 +135,10 @@ class _LockScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final accent = CupertinoTheme.of(context).primaryColor;
+    final accent = CupertinoDynamicColor.resolve(
+      CupertinoTheme.of(context).primaryColor,
+      context,
+    );
     return DefaultTextStyle(
       style: CupertinoTheme.of(context).textTheme.textStyle,
       child: Container(
@@ -159,9 +163,15 @@ class _LockScreen extends StatelessWidget {
             ),
             if (showButton) ...[
               const SizedBox(height: 28),
-              CupertinoButton.filled(
+              // Explicit label color: the default white is invisible on the
+              // white Monochrome button in dark mode.
+              CupertinoButton(
+                color: accent,
                 onPressed: onUnlock,
-                child: const Text('Unlock'),
+                child: Text(
+                  'Unlock',
+                  style: TextStyle(color: JedStatus.on(accent)),
+                ),
               ),
             ],
           ],

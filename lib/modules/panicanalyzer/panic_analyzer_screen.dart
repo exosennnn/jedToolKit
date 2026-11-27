@@ -405,7 +405,10 @@ class _PanicAnalyzerScreenState extends State<PanicAnalyzerScreen> {
         slivers: [
           const CupertinoSliverNavigationBar(
             transitionBetweenRoutes: false,
-            largeTitle: Text('jedPanicAnalyzer'),
+            largeTitle: Text(
+              'jedPanicAnalyzer',
+              style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
+            ),
           ),
           SliverPadding(
             padding: EdgeInsets.fromLTRB(16, 8, 16, kDockClearance + bottom),

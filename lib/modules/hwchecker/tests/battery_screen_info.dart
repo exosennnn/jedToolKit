@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../../../core/jedui/jedui_status.dart';
 import 'package:flutter/cupertino.dart';
 import '../hw_accent.dart';
 import '../hw_widgets.dart';
@@ -50,9 +51,9 @@ class _BatteryInfoScreenState extends State<BatteryInfoScreen> {
   @override
   Widget build(BuildContext context) {
     final accent = HwAccent.instance.resolvedAccent(context);
-    final green = CupertinoColors.systemGreen.resolveFrom(context);
-    final orange = CupertinoColors.systemOrange.resolveFrom(context);
-    final red = CupertinoColors.systemRed.resolveFrom(context);
+    final green = JedStatus.pass(context);
+    final orange = JedStatus.warn(context);
+    final red = JedStatus.fail(context);
     final secondary = CupertinoColors.secondaryLabel.resolveFrom(context);
 
     final levelColor = _level <= 20 ? red : (_level <= 50 ? orange : green);
@@ -231,12 +232,12 @@ class _BatteryInfoScreenState extends State<BatteryInfoScreen> {
                         color: accent,
                         borderRadius: BorderRadius.circular(12),
                         onPressed: () => Navigator.of(context).pop(),
-                        child: const Text(
+                        child: Text(
                           'Done',
                           style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w700,
-                            color: CupertinoColors.white,
+                            color: JedStatus.on(accent),
                           ),
                         ),
                       ),
@@ -260,7 +261,7 @@ class _BatteryInfoScreenState extends State<BatteryInfoScreen> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
+          Text(label, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
           Text(value, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: valueColor)),
         ],
       ),
@@ -293,7 +294,7 @@ class _BatteryInfoScreenState extends State<BatteryInfoScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(name, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+                Text(name, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 2),
                 Text(
                   'Connected',

@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../../../core/jedui/jedui_status.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
 import '../hw_accent.dart';
@@ -62,8 +63,8 @@ class _CellularVolteTestScreenState extends State<CellularVolteTestScreen> {
   @override
   Widget build(BuildContext context) {
     final accent = HwAccent.instance.resolvedAccent(context);
-    final green = CupertinoColors.systemGreen.resolveFrom(context);
-    final orange = CupertinoColors.systemOrange.resolveFrom(context);
+    final green = JedStatus.pass(context);
+    final orange = JedStatus.warn(context);
     final hasCarrier = _carrierName != 'No SIM / Unknown' && _carrierName != 'Detecting Carrier...';
 
     return HwTestPage(
@@ -126,14 +127,14 @@ class _CellularVolteTestScreenState extends State<CellularVolteTestScreen> {
                   HapticFeedback.selectionClick();
                   _showDialerInstructions();
                 },
-                child: const Row(
+                child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(CupertinoIcons.phone_fill, size: 17, color: CupertinoColors.white),
+                    Icon(CupertinoIcons.phone_fill, size: 17, color: JedStatus.on(accent)),
                     SizedBox(width: 8),
                     Text(
                       'VoLTE Call Check Guide',
-                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: CupertinoColors.white),
+                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: JedStatus.on(accent)),
                     ),
                   ],
                 ),

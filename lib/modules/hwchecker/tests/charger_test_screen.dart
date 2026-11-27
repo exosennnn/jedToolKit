@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../../../core/jedui/jedui_status.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
 import '../hw_accent.dart';
@@ -52,7 +53,7 @@ class _ChargerTestScreenState extends State<ChargerTestScreen> {
   @override
   Widget build(BuildContext context) {
     final accent = HwAccent.instance.resolvedAccent(context);
-    final green = CupertinoColors.systemGreen.resolveFrom(context);
+    final green = JedStatus.pass(context);
     final activeColor = _isCharging ? green : accent;
 
     return HwTestPage(

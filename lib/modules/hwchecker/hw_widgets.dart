@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import '../../core/jedui/jedui_status.dart';
 
 import 'hw_test.dart';
 
@@ -117,7 +118,7 @@ class HwBottomBar extends StatelessWidget {
               fontSize: 14,
               fontWeight: FontWeight.w700,
               color: enabled
-                  ? CupertinoColors.white
+                  ? JedStatus.on(color)
                   : CupertinoColors.secondaryLabel.resolveFrom(context),
             ),
           ),
@@ -142,7 +143,7 @@ class HwBottomBar extends StatelessWidget {
                 _button(
                   context,
                   label: 'Pass Test',
-                  color: CupertinoColors.systemGreen.resolveFrom(context),
+                  color: JedStatus.pass(context),
                   enabled: canPass,
                   onTap: onPass,
                 ),
@@ -150,7 +151,7 @@ class HwBottomBar extends StatelessWidget {
                 _button(
                   context,
                   label: 'Fail Test',
-                  color: CupertinoColors.systemRed.resolveFrom(context),
+                  color: JedStatus.fail(context),
                   enabled: canFail,
                   onTap: onFail,
                 ),

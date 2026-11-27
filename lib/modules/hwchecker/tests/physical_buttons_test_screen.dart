@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../../../core/jedui/jedui_status.dart';
 import 'package:flutter/cupertino.dart';
 import '../hw_accent.dart';
 import '../hw_test.dart';
@@ -118,8 +119,8 @@ class _PhysicalButtonsTestScreenState extends State<PhysicalButtonsTestScreen> {
   Widget _buildRow(BuildContext context, _BtnType btn, int index) {
     final status = _states[btn]!;
     final color = HwAccent.instance.iconColor(context, index);
-    final green = CupertinoColors.systemGreen.resolveFrom(context);
-    final red = CupertinoColors.systemRed.resolveFrom(context);
+    final green = JedStatus.pass(context);
+    final red = JedStatus.fail(context);
     final secondary = CupertinoColors.secondaryLabel.resolveFrom(context);
 
     return Padding(
@@ -204,7 +205,7 @@ class _PhysicalButtonsTestScreenState extends State<PhysicalButtonsTestScreen> {
             style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w700,
-              color: enabled ? CupertinoColors.white : CupertinoColors.secondaryLabel.resolveFrom(context),
+              color: enabled ? JedStatus.on(color) : CupertinoColors.secondaryLabel.resolveFrom(context),
             ),
           ),
         ),
@@ -221,11 +222,11 @@ class _PhysicalButtonsTestScreenState extends State<PhysicalButtonsTestScreen> {
             padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + bottom),
             child: Row(
               children: [
-                pill('Pass Test', CupertinoColors.systemGreen.resolveFrom(context), canPass, HwTestState.passed),
+                pill('Pass Test', JedStatus.pass(context), canPass, HwTestState.passed),
                 const SizedBox(width: 10),
-                pill('Partial', CupertinoColors.systemOrange.resolveFrom(context), canPartial, HwTestState.partial),
+                pill('Partial', JedStatus.warn(context), canPartial, HwTestState.partial),
                 const SizedBox(width: 10),
-                pill('Fail Test', CupertinoColors.systemRed.resolveFrom(context), canFail, HwTestState.failed),
+                pill('Fail Test', JedStatus.fail(context), canFail, HwTestState.failed),
               ],
             ),
           ),

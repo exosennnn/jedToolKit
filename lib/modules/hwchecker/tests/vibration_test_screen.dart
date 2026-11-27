@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../../../core/jedui/jedui_status.dart';
 import 'package:flutter/cupertino.dart';
 import '../hw_accent.dart';
 import '../hw_widgets.dart';
@@ -72,7 +73,7 @@ class _VibrationTestScreenState extends State<VibrationTestScreen> {
   @override
   Widget build(BuildContext context) {
     final accent = HwAccent.instance.resolvedAccent(context);
-    final green = CupertinoColors.systemGreen.resolveFrom(context);
+    final green = JedStatus.pass(context);
     final secondary = CupertinoColors.secondaryLabel.resolveFrom(context);
 
     return HwTestPage(
@@ -133,12 +134,12 @@ class _VibrationTestScreenState extends State<VibrationTestScreen> {
                   color: _isTesting ? CupertinoColors.systemGrey4.resolveFrom(context) : accent,
                   borderRadius: BorderRadius.circular(14),
                   onPressed: _isTesting ? null : _triggerTest,
-                  child: const Row(
+                  child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(CupertinoIcons.play_fill, size: 18, color: CupertinoColors.white),
+                      Icon(CupertinoIcons.play_fill, size: 18, color: JedStatus.on(_isTesting ? CupertinoColors.systemGrey4.resolveFrom(context) : accent)),
                       SizedBox(width: 8),
-                      Text('Test Vibration', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: CupertinoColors.white)),
+                      Text('Test Vibration', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: JedStatus.on(_isTesting ? CupertinoColors.systemGrey4.resolveFrom(context) : accent))),
                     ],
                   ),
                 ),

@@ -1,4 +1,5 @@
 import 'package:camera/camera.dart';
+import '../../../core/jedui/jedui_status.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
 import '../hw_accent.dart';
@@ -101,7 +102,7 @@ class _CameraTestScreenState extends State<CameraTestScreen> {
   @override
   Widget build(BuildContext context) {
     final accent = HwAccent.instance.resolvedAccent(context);
-    final green = CupertinoColors.systemGreen.resolveFrom(context);
+    final green = JedStatus.pass(context);
     final ctrl = _controller;
 
     return HwTestPage(
@@ -167,7 +168,7 @@ class _CameraTestScreenState extends State<CameraTestScreen> {
                                 Icon(
                                   CupertinoIcons.checkmark_circle_fill,
                                   size: 13,
-                                  color: _selectedIndex == i ? CupertinoColors.white : green,
+                                  color: _selectedIndex == i ? JedStatus.on(accent) : green,
                                 ),
                                 const SizedBox(width: 5),
                               ],
@@ -177,7 +178,7 @@ class _CameraTestScreenState extends State<CameraTestScreen> {
                                   fontSize: 13,
                                   fontWeight: FontWeight.w600,
                                   color: _selectedIndex == i
-                                      ? CupertinoColors.white
+                                      ? JedStatus.on(accent)
                                       : CupertinoColors.label.resolveFrom(context),
                                 ),
                               ),
@@ -206,17 +207,17 @@ class _CameraTestScreenState extends State<CameraTestScreen> {
                 color: accent,
                 borderRadius: BorderRadius.circular(14),
                 onPressed: ctrl != null && ctrl.value.isInitialized ? _captureTestFrame : null,
-                child: const Row(
+                child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(CupertinoIcons.camera_viewfinder, size: 18, color: CupertinoColors.white),
+                    Icon(CupertinoIcons.camera_viewfinder, size: 18, color: JedStatus.on(accent)),
                     SizedBox(width: 8),
                     Text(
                       'Capture Test Frame',
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
-                        color: CupertinoColors.white,
+                        color: JedStatus.on(accent),
                       ),
                     ),
                   ],

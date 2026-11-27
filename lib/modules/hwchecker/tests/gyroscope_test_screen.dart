@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../../../core/jedui/jedui_status.dart';
 import 'dart:math' as math;
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/scheduler.dart';
@@ -86,7 +87,7 @@ class _GyroscopeTestScreenState extends State<GyroscopeTestScreen>
   @override
   Widget build(BuildContext context) {
     final accent = HwAccent.instance.resolvedAccent(context);
-    final green = CupertinoColors.systemGreen.resolveFrom(context);
+    final green = JedStatus.pass(context);
 
     return HwTestPage(
       title: 'Gyroscope Test',

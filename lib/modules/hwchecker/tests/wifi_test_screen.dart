@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../../../core/jedui/jedui_status.dart';
 import 'package:flutter/cupertino.dart';
 import '../hw_accent.dart';
 import '../hw_widgets.dart';
@@ -64,8 +65,8 @@ class _WifiTestScreenState extends State<WifiTestScreen> {
   @override
   Widget build(BuildContext context) {
     final accent = HwAccent.instance.resolvedAccent(context);
-    final green = CupertinoColors.systemGreen.resolveFrom(context);
-    final red = CupertinoColors.systemRed.resolveFrom(context);
+    final green = JedStatus.pass(context);
+    final red = JedStatus.fail(context);
     final activeColor = _isConnected ? green : (_isChecking ? accent : red);
 
     return HwTestPage(

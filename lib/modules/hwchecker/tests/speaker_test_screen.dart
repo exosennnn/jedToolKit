@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import '../../../core/jedui/jedui_status.dart';
 import '../hw_accent.dart';
 import '../hw_test.dart';
 import '../hw_widgets.dart';
@@ -41,7 +42,7 @@ class _SpeakerTestScreenState extends State<SpeakerTestScreen> {
   @override
   Widget build(BuildContext context) {
     final accent = HwAccent.instance.resolvedAccent(context);
-    final green = CupertinoColors.systemGreen.resolveFrom(context);
+    final green = JedStatus.pass(context);
     final secondary = CupertinoColors.secondaryLabel.resolveFrom(context);
 
     return HwTestPage(
@@ -92,7 +93,7 @@ class _SpeakerTestScreenState extends State<SpeakerTestScreen> {
               height: 50,
               child: CupertinoButton(
                 padding: EdgeInsets.zero,
-                color: _isPlaying ? CupertinoColors.systemOrange.resolveFrom(context) : accent,
+                color: _isPlaying ? JedStatus.warn(context) : accent,
                 borderRadius: BorderRadius.circular(14),
                 onPressed: _toggleTone,
                 child: Row(
@@ -101,15 +102,15 @@ class _SpeakerTestScreenState extends State<SpeakerTestScreen> {
                     Icon(
                       _isPlaying ? CupertinoIcons.stop_fill : CupertinoIcons.play_fill,
                       size: 18,
-                      color: CupertinoColors.white,
+                      color: JedStatus.on(_isPlaying ? JedStatus.warn(context) : accent),
                     ),
                     const SizedBox(width: 8),
                     Text(
                       _isPlaying ? 'Stop Tone' : 'Play Test Tone',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
-                        color: CupertinoColors.white,
+                        color: JedStatus.on(_isPlaying ? JedStatus.warn(context) : accent),
                       ),
                     ),
                   ],

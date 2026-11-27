@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../../../core/jedui/jedui_status.dart';
 import 'package:flutter/cupertino.dart';
 import '../hw_accent.dart';
 import '../hw_widgets.dart';
@@ -62,7 +63,7 @@ class _ProximityTestScreenState extends State<ProximityTestScreen> {
   @override
   Widget build(BuildContext context) {
     final accent = HwAccent.instance.resolvedAccent(context);
-    final green = CupertinoColors.systemGreen.resolveFrom(context);
+    final green = JedStatus.pass(context);
 
     final statusText = _fallbackNote ??
         (_isSensorCovered

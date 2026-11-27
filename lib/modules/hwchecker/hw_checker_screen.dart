@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import '../../core/jedui/jedui_status.dart';
 
 import 'package:flutter/cupertino.dart';
 
@@ -305,9 +306,9 @@ class _TestRowState extends State<_TestRow> {
   bool _down = false;
 
   (IconData, Color)? _status(BuildContext c) => switch (widget.test.state) {
-    HwTestState.passed => (CupertinoIcons.checkmark_circle_fill, CupertinoColors.systemGreen.resolveFrom(c)),
-    HwTestState.failed => (CupertinoIcons.xmark_circle_fill, CupertinoColors.systemRed.resolveFrom(c)),
-    HwTestState.partial => (CupertinoIcons.exclamationmark_triangle_fill, CupertinoColors.systemOrange.resolveFrom(c)),
+    HwTestState.passed => (CupertinoIcons.checkmark_circle_fill, JedStatus.pass(c)),
+    HwTestState.failed => (CupertinoIcons.xmark_circle_fill, JedStatus.fail(c)),
+    HwTestState.partial => (CupertinoIcons.exclamationmark_triangle_fill, JedStatus.warn(c)),
     HwTestState.notTested => null,
   };
 

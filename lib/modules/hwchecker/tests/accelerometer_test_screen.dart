@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../../../core/jedui/jedui_status.dart';
 import 'dart:math' as math;
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
@@ -69,7 +70,7 @@ class _AccelerometerTestScreenState extends State<AccelerometerTestScreen> {
   @override
   Widget build(BuildContext context) {
     final accent = HwAccent.instance.resolvedAccent(context);
-    final green = CupertinoColors.systemGreen.resolveFrom(context);
+    final green = JedStatus.pass(context);
     final activeBubbleColor = _shakeDetected ? green : accent;
 
     return HwTestPage(
@@ -137,7 +138,7 @@ class _AccelerometerTestScreenState extends State<AccelerometerTestScreen> {
                       ? 'Shake Detected Successfully'
                       : 'Waiting for Firm Shake...'),
               color: _error != null
-                  ? CupertinoColors.systemRed.resolveFrom(context)
+                  ? JedStatus.fail(context)
                   : green,
               active: _shakeDetected || _error != null,
             ),
